@@ -1,0 +1,51 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id                  String    @id
+  shop                String
+  state               String
+  isOnline            Boolean   @default(false)
+  scope               String?
+  expires             DateTime?
+  accessToken         String
+  userId              BigInt?
+  firstName           String?
+  lastName            String?
+  email               String?
+  accountOwner        Boolean   @default(false)
+  locale              String?
+  collaborator        Boolean?  @default(false)
+  emailVerified       Boolean?  @default(false)
+  refreshToken        String?
+  refreshTokenExpires DateTime?
+}
+
+// Per-shop EPR defaults: the EPR registration numbers and
+// default packaging sorting information the merchant enters once in the admin. These
+// are applied to products as "epr" namespace product metafields (the
+// theme block renders the metafields, so the storefront keeps working
+// even if this app's server is down). Per-product overrides live only in
+// the product metafields, not here.
+model EprSettings {
+  id                 String   @id @default(cuid())
+  shop               String   @unique
+  franceIdu   String   @default("")
+  germanyLucid String  @default("")
+  weeeNumber  String   @default("")
+  spainEpr    String   @default("")
+  italyEpr String   @default("")
+  batteryEpr   String   @default("")
+  defaultSortingInfo    String   @default("")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}

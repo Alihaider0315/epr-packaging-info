@@ -1,0 +1,148 @@
+{% comment %}
+  EPR Packaging Info — app block for product templates.
+  Shows the merchant's EPR registration numbers (France IDU, Germany
+  LUCID, WEEE, Spain/Italy/battery EPR), plain-text packaging sorting
+  information (Triman / Info-tri style) and packaging materials.
+
+  Data source: product metafields in the "epr" namespace, written by the
+  app admin (Default details, then Apply, or per-product overrides).
+  Block settings below act as a fallback for products that have no
+  metafields yet. Empty fields are hidden; if there is no data at all
+  the block renders nothing on the live store.
+
+  Display only: this block shows what the merchant entered. It does not
+  register the merchant anywhere and is not legal advice. The official
+  Triman logo is NOT reproduced (it has its own usage rules) — sorting
+  information is plain text.
+{% endcomment %}
+
+{% liquid
+  assign france_idu = product.metafields.epr.france_idu.value | default: block.settings.fallback_france_idu
+  assign germany_lucid = product.metafields.epr.germany_lucid.value | default: block.settings.fallback_germany_lucid
+  assign weee_number = product.metafields.epr.weee_number.value | default: block.settings.fallback_weee_number
+  assign spain_epr = product.metafields.epr.spain_epr.value | default: block.settings.fallback_spain_epr
+  assign italy_epr = product.metafields.epr.italy_epr.value | default: block.settings.fallback_italy_epr
+  assign battery_epr = product.metafields.epr.battery_epr.value | default: block.settings.fallback_battery_epr
+  assign sorting_info = product.metafields.epr.sorting_info.value | default: block.settings.fallback_sorting_info
+  assign materials = product.metafields.epr.packaging_materials.value
+
+  assign country = localization.country.iso_code | upcase
+  assign show_france = true
+  assign show_germany = true
+  assign show_spain = true
+  assign show_italy = true
+  if block.settings.country_aware and request.design_mode == false
+    assign show_france = false
+    assign show_germany = false
+    assign show_spain = false
+    assign show_italy = false
+    if country == 'FR'
+      assign show_france = true
+    elsif country == 'DE'
+      assign show_germany = true
+    elsif country == 'ES'
+      assign show_spain = true
+    elsif country == 'IT'
+      assign show_italy = true
+    else
+      assign show_france = true
+      assign show_germany = true
+      assign show_spain = true
+      assign show_italy = true
+    endif
+  endif
+
+  assign has_numbers = false
+  if show_france and france_idu != blank
+    assign has_numbers = true
+  endif
+  if show_germany and germany_lucid != blank
+    assign has_numbers = true
+  endif
+  if weee_number != blank or battery_epr != blank
+    assign has_numbers = true
+  endif
+  if show_spain and spain_epr != blank
+    assign has_numbers = true
+  endif
+  if show_italy and italy_epr != blank
+    assign has_numbers = true
+  endif
+
+  assign has_any = false
+  if has_numbers or sorting_info != blank or materials != blank
+    assign has_any = true
+  endif
+%}
+
+{% if has_any or request.design_mode %}
+  <div
+    class="epr"
+    style="--epr-bg: {{ block.settings.background_color | default: '#f6f6f7' }}; --epr-text: {{ block.settings.text_color | default: '#202223' }}; --epr-border: {{ block.settings.border_color | default: '#d2d5d8' }}; --epr-radius: {{ block.settings.corner_radius | default: 8 }}px;"
+    {{ block.shopify_attributes }}
+  >
+    {% if has_any %}
+      {% if block.settings.heading != blank %}
+        <h3 class="epr__heading">{{ block.settings.heading | escape }}</h3>
+      {% endif %}
+
+      {% if has_numbers %}
+        <div class="epr__section">
+          <h4 class="epr__label">{{ block.settings.numbers_label | default: 'EPR registration' | escape }}</h4>
+          {% if show_france and france_idu != blank %}<p class="epr__line">France IDU: {{ france_idu | escape }}</p>{% endif %}
+          {% if show_germany and germany_lucid != blank %}<p class="epr__line">Germany LUCID: {{ germany_lucid | escape }}</p>{% endif %}
+          {% if show_spain and spain_epr != blank %}<p class="epr__line">Spain EPR: {{ spain_epr | escape }}</p>{% endif %}
+          {% if show_italy and italy_epr != blank %}<p class="epr__line">Italy EPR: {{ italy_epr | escape }}</p>{% endif %}
+          {% if weee_number != blank %}<p class="epr__line">WEEE: {{ weee_number | escape }}</p>{% endif %}
+          {% if battery_epr != blank %}<p class="epr__line">Battery EPR: {{ battery_epr | escape }}</p>{% endif %}
+        </div>
+      {% endif %}
+
+      {% if sorting_info != blank %}
+        <div class="epr__section">
+          <h4 class="epr__label">{{ block.settings.sorting_label | default: 'Packaging sorting information' | escape }}</h4>
+          <p class="epr__line">{{ sorting_info | escape | newline_to_br }}</p>
+        </div>
+      {% endif %}
+
+      {% if materials != blank %}
+        <div class="epr__section">
+          <h4 class="epr__label">{{ block.settings.materials_label | default: 'Packaging materials' | escape }}</h4>
+          <p class="epr__line">{{ materials | escape | newline_to_br }}</p>
+        </div>
+      {% endif %}
+    {% elsif request.design_mode %}
+      <p class="epr__hint">EPR Packaging Info: no EPR details found for this product yet. Open the app, fill in Default details and apply them to your products (or fill the fallback fields in this block's settings). On the live store this block stays hidden until details exist.</p>
+    {% endif %}
+  </div>
+{% endif %}
+
+{% schema %}
+{
+  "name": "EPR Packaging Info",
+  "target": "section",
+  "stylesheet": "epr-packaging-info.css",
+  "settings": [
+    { "type": "header", "content": "Labels" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Packaging & EPR information" },
+    { "type": "text", "id": "numbers_label", "label": "EPR numbers label", "default": "EPR registration" },
+    { "type": "text", "id": "sorting_label", "label": "Sorting information label", "default": "Packaging sorting information" },
+    { "type": "text", "id": "materials_label", "label": "Packaging materials label", "default": "Packaging materials" },
+    { "type": "checkbox", "id": "country_aware", "label": "Country-aware numbers", "default": false, "info": "When on, French shoppers see the France IDU, German shoppers the LUCID number, and so on. Other countries see all numbers. Sorting information always shows." },
+    { "type": "header", "content": "Style" },
+    { "type": "color", "id": "background_color", "label": "Background color", "default": "#f6f6f7" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#202223" },
+    { "type": "color", "id": "border_color", "label": "Border color", "default": "#d2d5d8" },
+    { "type": "range", "id": "corner_radius", "label": "Corner radius", "min": 0, "max": 24, "step": 1, "unit": "px", "default": 8 },
+    { "type": "header", "content": "Fallback details (used only when a product has no EPR metafields — normally set these in the app instead)" },
+    { "type": "text", "id": "fallback_france_idu", "label": "Fallback France IDU" },
+    { "type": "text", "id": "fallback_germany_lucid", "label": "Fallback Germany LUCID" },
+    { "type": "text", "id": "fallback_weee_number", "label": "Fallback WEEE number" },
+    { "type": "text", "id": "fallback_spain_epr", "label": "Fallback Spain EPR" },
+    { "type": "text", "id": "fallback_italy_epr", "label": "Fallback Italy EPR" },
+    { "type": "text", "id": "fallback_battery_epr", "label": "Fallback battery EPR" },
+    { "type": "textarea", "id": "fallback_sorting_info", "label": "Fallback sorting information (one instruction per line)" }
+  ],
+  "presets": [{ "name": "EPR Packaging Info" }]
+}
+{% endschema %}

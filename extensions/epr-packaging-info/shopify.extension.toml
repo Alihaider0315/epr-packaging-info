@@ -1,0 +1,14 @@
+api_version = "2024-10"
+
+[[extensions]]
+name = "EPR Packaging Info"
+handle = "epr-packaging-info"
+type = "theme"
+uid = "epr-packaging-info-00000000-0000-4000-8000-000000000001"
+description = "Shows EPR registration numbers (France IDU, Germany LUCID, WEEE) and packaging sorting information on product pages — free, unlimited products."
+
+  [[extensions.targeting]]
+  target = "section"
+
+  [extensions.capabilities]
+  block_templates = ["product"]

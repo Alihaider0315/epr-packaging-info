@@ -1,0 +1,60 @@
+.epr {
+  background: var(--epr-bg, #f6f6f7);
+  color: var(--epr-text, #202223);
+  border: 1px solid var(--epr-border, #d2d5d8);
+  border-radius: var(--epr-radius, 8px);
+  padding: 16px 20px;
+  margin: 16px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.epr__heading {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.epr__section {
+  margin: 0 0 12px;
+}
+
+.epr__section:last-child {
+  margin-bottom: 0;
+}
+
+.epr__label {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.75;
+}
+
+.epr__line {
+  margin: 0;
+}
+
+.epr__name {
+  font-weight: 600;
+}
+
+.epr a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.epr__hint {
+  margin: 0;
+  opacity: 0.75;
+}
+
+.epr__summary {
+  cursor: pointer;
+  list-style: none;
+}
+.epr__summary::-webkit-details-marker { display: none; }
+.epr__summary::after { content: " +"; font-weight: 400; }
+.epr__details[open] .epr__summary::after { content: " \2212"; }
+.epr__details:not([open]) .epr__summary { margin-bottom: 0; }
